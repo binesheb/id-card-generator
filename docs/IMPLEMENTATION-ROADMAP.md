@@ -76,3 +76,14 @@ Documentation-only changes may proceed. Production, credentials, personal data, 
 | Date | Result |
 |---|---|
 | 2026-12-14 | Baseline created; project-specific state NOT ASSESSED pending evidence-based audit |
+
+
+## Evidence-based security finding — 2026-12-14
+
+| ID | Severity | Finding | Evidence | Status | Tracking |
+|---|---|---|---|---|---|
+| IDCARD-SEC-001 | P2 | Electron IPC file-write authorization and navigation boundary | `electron-main.js` trusts renderer-supplied output directory and filename in `save-jpgs`; sender/origin checks and a main-process-owned directory selection are absent in the inspected handler. | OPEN — no fix claimed | https://github.com/binesheb/id-card-generator/issues/24 |
+
+### Release gate
+
+Before using the application with production employee photos and identity data, confine writes to a native-dialog-selected directory, validate IPC sender origin, reject unsafe filenames/overwrites, and add negative IPC tests. Context isolation and sandboxing remain positive controls but do not close this finding.
