@@ -40,6 +40,10 @@ The project uses a 600-DPI print-master target for calibration/documentation. DP
 - `tests/smoke-check.js` — repository-level structural and configuration smoke test.
 - `.github/workflows/windows-build.yml` — Windows CI, automated tests, packaging, artifact verification and tagged release publishing.
 
+## Release qualification and privacy notice
+
+The current source and published version are not yet qualified for sensitive employee-data use by the latest engineering review. Use synthetic records and approved test artwork on an isolated Windows workstation until the [canonical remediation gates](docs/IMPLEMENTATION-ROADMAP.md#single-prioritized-issue-and-implementation-tracker) pass. The current reusable template implementation may save employee fields and rendered card images in the application's local profile; do not save real employee details as a template. Existing local data needs an approved retention and migration review, not an automatic deletion. Native export cancellation/error handling, print behavior, output validation and update-signature verification require packaged Windows testing. The 600-DPI target is a print calibration objective; verify actual JPEG metadata and physical print dimensions before production. Do not use release availability or the structural smoke test alone as proof of security or production readiness.
+
 ## Windows Application
 
 Built with Electron and electron-builder.
@@ -75,7 +79,7 @@ npm run dist
 
 ## Release status
 
-The current `main` branch is version **0.2.0** and contains the changes recorded under `0.2.0` in `CHANGELOG.md`. The latest published GitHub Release is **v0.1.5**. Until `v0.2.0` is published, production PCs should continue using the latest published release rather than treating an unreleased `main` build as an update channel.
+The current `main` branch is version **0.2.0** and contains the changes recorded under `0.2.0` in `CHANGELOG.md`. The latest published GitHub Release is **v0.1.5**. Do not treat an unreleased `main` build as an update channel. Release availability is not security qualification; confirm the installed artifact and applicable release gates before approving any production use.
 
 ## Self-update
 
