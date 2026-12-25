@@ -139,3 +139,8 @@ Test strategy: unit tests for filename/payload/schema/validation, renderer tests
 
 - 2026-12-14: IDCARD-SEC-001 identified, linked issue #24, OPEN; no fix claimed.
 - 2026-12-24: Current main static review rechecked #24 and existing CI issue #14; incorporated both into the single canonical tracker and identified eight additional distinct remediation tasks. No binaries, Windows device, printer, Git history, secrets scan, branch protection or live release/update behavior verified. No code/production changes or security closure. Future cycles must recheck these IDs and update the same rows; no duplicate register.
+
+
+### Lifecycle script review — 2026-12-25
+
+IDCARD-SEC-002 updater-renderer subset FIXED—UNVERIFIED: remote version and error/status strings are now DOM text nodes, not HTML; reset clears stale downloaded-state flag. Acceptance: hostile synthetic version/error strings display literally, stale failed-install state resets; packaged Windows test/signature verification and app.js HTML/CSP remediation remain OPEN. JavaScript parse passed in isolated tool runtime; CI pending. Reviewer: ChatGPT, 2026-12-25.

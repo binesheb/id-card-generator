@@ -5,8 +5,10 @@
 
   let updateReady = false;
   const settingsLabel = 'Settings';
-  const setStatus = text => { status.innerHTML = `<span></span> ${text}`; };
-  const resetButton = () => { button.disabled = false; button.textContent = settingsLabel; };
+  const setStatus = text => {
+    status.replaceChildren(document.createElement('span'), document.createTextNode(` ${text}`));
+  };
+  const resetButton = () => { updateReady = false; button.disabled = false; button.textContent = settingsLabel; };
 
   button.addEventListener('click', async () => {
     if (updateReady) {
