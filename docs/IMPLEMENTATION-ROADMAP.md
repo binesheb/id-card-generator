@@ -144,3 +144,5 @@ Test strategy: unit tests for filename/payload/schema/validation, renderer tests
 ### Lifecycle script review — 2026-12-25
 
 IDCARD-SEC-002 updater-renderer subset FIXED—UNVERIFIED: remote version and error/status strings are now DOM text nodes, not HTML; reset clears stale downloaded-state flag. Acceptance: hostile synthetic version/error strings display literally, stale failed-install state resets; packaged Windows test/signature verification and app.js HTML/CSP remediation remain OPEN. JavaScript parse passed in isolated tool runtime; CI pending. Reviewer: ChatGPT, 2026-12-25.
+
+- Exact-commit verification: CI #139 https://github.com/binesheb/id-card-generator/actions/runs/51782420824 passed source smoke, Windows installer/portable build, output verification. Isolated mocked renderer event fixture passed literal hostile markup and stale state reset; updater-renderer subset tested, overall IDCARD-SEC-002 remains OPEN because app.js/CSP and packaged runtime are unverified. No release or install.
