@@ -154,7 +154,17 @@
   function dataUrlFiles(){return [{name:`${safeName()}_FRONT.jpg`,dataUrl:el.frontCanvas.toDataURL('image/jpeg',1)},{name:`${safeName()}_BACK.jpg`,dataUrl:el.backCanvas.toDataURL('image/jpeg',1)}];}
   async function downloadJpgs(){
     render();const files=dataUrlFiles();
-    if(window.idCardDesktop?.saveJpgs){try{const dir=await window.idCardDesktop.chooseOutputDirectory();if(dir){await window.idCardDesktop.saveJpgs(dir,files);setReady(`Saved to ${dir}`);return;}}catch(e){console.error(e);}}
+    if(window.idCardDesktop?.saveJpgs){
+      try {
+        const directory=await window.idCardDesktop.chooseOutputDirectory();
+        if(!directory){setReady('Export cancelled');return;}
+        await window.idCardDesktop.saveJpgs({directory,files});
+        setReady(`Saved to ${directory}`);
+      } catch {
+        setReady('JPG export failed. Check output folder permissions and try again.');
+      }
+      return;
+    }
     for(const file of files){const a=document.createElement('a');a.href=file.dataUrl;a.download=file.name;document.body.appendChild(a);a.click();a.remove();}setReady('JPG files generated');
   }
   function printCards(){render();const f=el.frontCanvas.toDataURL('image/jpeg',1),b=el.backCanvas.toDataURL('image/jpeg',1),w=window.open('','_blank','width=1200,height=900');if(!w){alert('Please allow pop-ups for printing.');return;}w.document.write(`<html><head><title>Jayalakshmi ID Card</title><style>@page{size:auto;margin:0}body{margin:0;padding:10mm;display:flex;gap:8mm;justify-content:center;align-items:flex-start}img{width:54mm;height:86mm;object-fit:fill;break-inside:avoid}</style></head><body><img src="${f}"><img src="${b}"></body></html>`);w.document.close();w.onload=()=>{w.focus();w.print();};}
@@ -174,7 +184,7 @@
     if(t.front){state.frontImage=await loadImage(dataUrlToFile(t.front,'front-template.png'));}if(t.back){state.backImage=await loadImage(dataUrlToFile(t.back,'back-template.png'));}render();setLayerUI();setReady(`Template "${choice}" loaded`);
   }
 
-  function setReady(text){const s=document.querySelector('.ready-status');if(s)s.innerHTML=`<span></span> ${text}`;}
+  function setReady(text){const s=document.querySelector('.ready-status');if(s)s.replaceChildren(document.createElement('span'),document.createTextNode(' '+text));}
   function setLayerUI(){document.querySelectorAll('input[name="frontLayerOrder"]').forEach(r=>{r.checked=r.value===state.layerOrder;});const label=state.layerOrder==='photo-front'?'TEXT › PHOTO › FRONT IMAGE':'TEXT › FRONT IMAGE › PHOTO';if($('layerOrderStatus'))$('layerOrderStatus').textContent=label;}
   function updateUIState(){
     setLayerUI();if(el.photoZoomValue)el.photoZoomValue.textContent=`${Math.round(state.photoState.zoom*100)}%`;

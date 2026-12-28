@@ -9,7 +9,7 @@
   "scripts": {
     "start": "electron .",
     "check": "node --check app.js && node --check electron-main.js && node --check preload.js && node --check updater-renderer.js",
-    "test": "npm run check && node tests/smoke-check.js",
+    "test": "npm run check && node tests/smoke-check.js && node tests/desktop-export.js",
     "dist": "npm run test && electron-builder --win nsis portable --publish never",
     "dist:installer": "npm run test && electron-builder --win nsis --publish never",
     "dist:portable": "npm run test && electron-builder --win portable --publish never"

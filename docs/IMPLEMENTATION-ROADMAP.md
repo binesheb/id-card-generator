@@ -146,3 +146,9 @@ Test strategy: unit tests for filename/payload/schema/validation, renderer tests
 IDCARD-SEC-002 updater-renderer subset FIXED—UNVERIFIED: remote version and error/status strings are now DOM text nodes, not HTML; reset clears stale downloaded-state flag. Acceptance: hostile synthetic version/error strings display literally, stale failed-install state resets; packaged Windows test/signature verification and app.js HTML/CSP remediation remain OPEN. JavaScript parse passed in isolated tool runtime; CI pending. Reviewer: ChatGPT, 2026-12-25.
 
 - Exact-commit verification: CI #139 https://github.com/binesheb/id-card-generator/actions/runs/51782420824 passed source smoke, Windows installer/portable build, output verification. Isolated mocked renderer event fixture passed literal hostile markup and stale state reset; updater-renderer subset tested, overall IDCARD-SEC-002 remains OPEN because app.js/CSP and packaged runtime are unverified. No release or install.
+
+
+### 2026-12-28 — native export and status fixes
+
+- IDCARD-SEC-002 partial: shared `setReady` status now creates a fixed span and a literal text node, removing the dynamic status HTML sink used by export and template actions. Synthetic status containing markup must remain text. CSP and isolated print path are still OPEN.
+- IDCARD-FUNC-001/R02: the renderer passed two arguments to `saveJpgs`, while the preload bridge forwards a single payload and the main process expects `{directory,files}`. The renderer now supplies that object. Cancelling native export or a native export failure returns without a browser download; browser-only export remains unchanged. Synthetic VM regression covers arguments, cancel/error behavior, and browser mode. Main-owned output capabilities, no-overwrite, filename/size validation, employee-data retention, packaged Windows and physical print acceptance remain OPEN. No production employee data, update install, or printer was used.

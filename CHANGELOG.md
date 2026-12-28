@@ -4,7 +4,8 @@ All user-facing features, fixes, and improvements are released as versioned buil
 
 ## Unreleased
 
-Future changes will remain here until the next version is prepared.
+- Corrected the renderer's native JPG export payload to match the preload IPC contract; cancelling or failing native export does not trigger an unintended browser download.
+- Render export and template status strings as literal DOM text, retaining the status indicator.
 
 ## 0.2.0
 
