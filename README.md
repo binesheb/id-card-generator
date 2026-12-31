@@ -104,7 +104,7 @@ The final visual design is controlled by the supplied overlay artwork.
 - Emergency Contact
 - Blood Group
 
-Front and rear overlays must have identical pixel dimensions. Transparent PNG is recommended when the overlay contains artwork that should sit above the employee photo or variable fields.
+Front and rear overlays must have identical pixel dimensions. Generate, JPG export and Print require both overlays with matching positive pixel dimensions and nonblank Employee Name, Designation and Employee Code. Preview remains available while correcting inputs. Transparent PNG is recommended when the overlay contains artwork that should sit above the employee photo or variable fields.
 
 The photo is clipped to the configured photo rectangle, scaled to cover that rectangle, and constrained while dragging so blank gaps cannot accidentally be introduced into the final card.
 
