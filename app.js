@@ -150,9 +150,31 @@
   function drawCrop(){if(!state.crop.open||!state.crop.source)return;const c=el.cropCanvas,ctx=c.getContext('2d'),W=c.width,H=c.height,pad=24,ratio=(625*PHOTO.w)/(965*PHOTO.h),fw=W-pad*2,fh=fw/ratio,fy=(H-fh)/2;ctx.clearRect(0,0,W,H);ctx.fillStyle='#eef2f7';ctx.fillRect(0,0,W,H);const fit=Math.max(fw/state.crop.source.naturalWidth,fh/state.crop.source.naturalHeight)*state.crop.zoom,iw=state.crop.source.naturalWidth*fit,ih=state.crop.source.naturalHeight*fit;ctx.save();ctx.beginPath();ctx.rect(pad,fy,fw,fh);ctx.clip();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(state.crop.source,(W-iw)/2+state.crop.x,(H-ih)/2+state.crop.y,iw,ih);ctx.restore();ctx.strokeStyle='rgba(8,105,220,.9)';ctx.lineWidth=3;ctx.strokeRect(pad,fy,fw,fh);ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(W/2,fy);ctx.lineTo(W/2,fy+fh);ctx.moveTo(pad,fy+fh/2);ctx.lineTo(pad+fw,fy+fh/2);ctx.stroke();}
   function finishCrop(){if(!state.crop.source)return;state.photoState={x:state.crop.x,y:state.crop.y,zoom:state.crop.zoom};el.zoom.value=state.crop.zoom;el.photoZoomValue.textContent=`${Math.round(state.crop.zoom*100)}%`;closeCrop();markDirty();}
 
+  function artworkValidationError(){
+    const front=state.frontImage,back=state.backImage;
+    if(!front||!back) return 'Please upload both front and back card artwork before generating.';
+    if(![front.naturalWidth,front.naturalHeight,back.naturalWidth,back.naturalHeight].every(n=>Number.isInteger(n)&&n>0))
+      return 'Card artwork must have valid, positive pixel dimensions.';
+    if(front.naturalWidth!==back.naturalWidth||front.naturalHeight!==back.naturalHeight)
+      return 'Front and back artwork must have identical pixel dimensions.';
+    return null;
+  }
+  function ensureCardReady(){
+    const f=fields();
+    const error=!f.name.trim()||!f.designation.trim()||!f.employeeCode.trim()
+      ?'Please enter Employee Name, Designation and Employee Code before generating.'
+      :artworkValidationError();
+    if(error){setReady(error);alert(error);return false;}
+    return true;
+  }
+  function generateCard(){
+    if(!ensureCardReady())return;
+    render();setReady('ID card generated');
+  }
   function safeName(){return (el.employeeCode?.value.trim()||'EMPLOYEE_CODE').replace(/[<>:"/\\|?*\x00-\x1F]+/g,'_').replace(/[. ]+$/g,'')||'EMPLOYEE_CODE';}
   function dataUrlFiles(){return [{name:`${safeName()}_FRONT.jpg`,dataUrl:el.frontCanvas.toDataURL('image/jpeg',1)},{name:`${safeName()}_BACK.jpg`,dataUrl:el.backCanvas.toDataURL('image/jpeg',1)}];}
   async function downloadJpgs(){
+    if(!ensureCardReady())return;
     render();const files=dataUrlFiles();
     if(window.idCardDesktop?.saveJpgs){
       try {
@@ -167,7 +189,7 @@
     }
     for(const file of files){const a=document.createElement('a');a.href=file.dataUrl;a.download=file.name;document.body.appendChild(a);a.click();a.remove();}setReady('JPG files generated');
   }
-  function printCards(){render();const f=el.frontCanvas.toDataURL('image/jpeg',1),b=el.backCanvas.toDataURL('image/jpeg',1),w=window.open('','_blank','width=1200,height=900');if(!w){alert('Please allow pop-ups for printing.');return;}w.document.write(`<html><head><title>Jayalakshmi ID Card</title><style>@page{size:auto;margin:0}body{margin:0;padding:10mm;display:flex;gap:8mm;justify-content:center;align-items:flex-start}img{width:54mm;height:86mm;object-fit:fill;break-inside:avoid}</style></head><body><img src="${f}"><img src="${b}"></body></html>`);w.document.close();w.onload=()=>{w.focus();w.print();};}
+  function printCards(){if(!ensureCardReady())return;render();const f=el.frontCanvas.toDataURL('image/jpeg',1),b=el.backCanvas.toDataURL('image/jpeg',1),w=window.open('','_blank','width=1200,height=900');if(!w){alert('Please allow pop-ups for printing.');return;}w.document.write(`<html><head><title>Jayalakshmi ID Card</title><style>@page{size:auto;margin:0}body{margin:0;padding:10mm;display:flex;gap:8mm;justify-content:center;align-items:flex-start}img{width:54mm;height:86mm;object-fit:fill;break-inside:avoid}</style></head><body><img src="${f}"><img src="${b}"></body></html>`);w.document.close();w.onload=()=>{w.focus();w.print();};}
   function preview(){
     render();const old=$('functionalPreview');if(old){old.remove();return;}const modal=document.createElement('div');modal.id='functionalPreview';modal.className='functional-modal';modal.innerHTML=`<div class="functional-dialog"><div class="functional-head"><h2>Print Preview</h2><button type="button" data-close>×</button></div><div class="functional-preview-grid"><div><strong>FRONT</strong><canvas id="previewFront"></canvas></div><div><strong>BACK</strong><canvas id="previewBack"></canvas></div></div><div class="functional-actions"><button type="button" data-close>Close</button><button type="button" id="previewPrint">Print</button></div></div>`;document.body.appendChild(modal);for(const [a,b] of [['frontCanvas','previewFront'],['backCanvas','previewBack']]){const s=$(a),d=$(b);d.width=s.width;d.height=s.height;d.getContext('2d').drawImage(s,0,0);}modal.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>modal.remove());modal.querySelector('#previewPrint').onclick=()=>{modal.remove();printCards();};
   }
@@ -190,7 +212,7 @@
     setLayerUI();if(el.photoZoomValue)el.photoZoomValue.textContent=`${Math.round(state.photoState.zoom*100)}%`;
     if(el.frontOverlayState)el.frontOverlayState.textContent=state.frontImage?`Loaded · ${state.frontImage.naturalWidth} × ${state.frontImage.naturalHeight}`:'No front image selected';
     if(el.backOverlayState)el.backOverlayState.textContent=state.backImage?`Loaded · ${state.backImage.naturalWidth} × ${state.backImage.naturalHeight}`:'No back image selected';
-    if(el.overlayStatusVisible)el.overlayStatusVisible.textContent=state.frontImage&&state.backImage?'Front and back artwork loaded. Ready to generate.':state.frontImage?'Front artwork loaded. Select the back artwork.':state.backImage?'Back artwork loaded. Select the front artwork.':'Upload both front and back artwork to begin.';
+    if(el.overlayStatusVisible)el.overlayStatusVisible.textContent=state.frontImage&&state.backImage?(artworkValidationError()||'Front and back artwork loaded. Ready to generate.'):state.frontImage?'Front artwork loaded. Select the back artwork.':state.backImage?'Back artwork loaded. Select the front artwork.':'Upload both front and back artwork to begin.';
   }
 
   // Single event binding point.
@@ -209,7 +231,7 @@
     document.querySelectorAll('input[name="frontLayerOrder"]').forEach(r=>r.addEventListener('change',()=>{state.layerOrder=r.value;localStorage.setItem('jayalakshmi-front-layer-order',state.layerOrder);markDirty();}));
     el.employeeTab?.addEventListener('click',()=>{el.employeePanel.hidden=false;el.designPanel.hidden=true;el.employeeTab.classList.add('active');el.designTab.classList.remove('active');el.employeeTab.setAttribute('aria-selected','true');el.designTab.setAttribute('aria-selected','false');});
     el.designTab?.addEventListener('click',()=>{el.employeePanel.hidden=true;el.designPanel.hidden=false;el.designTab.classList.add('active');el.employeeTab.classList.remove('active');el.designTab.setAttribute('aria-selected','true');el.employeeTab.setAttribute('aria-selected','false');});
-    el.generate?.addEventListener('click',()=>{if(!fields().name.trim()||!fields().designation.trim()||!fields().employeeCode.trim()){alert('Please enter Employee Name, Designation and Employee Code before generating.');return;}if(!state.frontImage||!state.backImage){alert('Please upload both front and back card artwork before generating.');return;}render();setReady('ID card generated');});
+    el.generate?.addEventListener('click',generateCard);
     el.previewButton?.addEventListener('click',preview);el.downloadButton?.addEventListener('click',downloadJpgs);el.printButton?.addEventListener('click',printCards);el.saveTemplateButton?.addEventListener('click',saveTemplate);el.templatesButton?.addEventListener('click',loadTemplate);
     el.aboutButton?.addEventListener('click',()=>alert('Jayalakshmi ID Card Generator\nv0.2.0\n\n600 DPI employee ID card production studio.'));
     el.previewZoom?.addEventListener('input',()=>{state.previewScale=Number(el.previewZoom.value)/100;document.documentElement.style.setProperty('--preview-scale',state.previewScale);el.previewZoomLabel.textContent=`${el.previewZoom.value}%`;});el.zoomOut?.addEventListener('click',()=>{el.previewZoom.value=Math.max(60,Number(el.previewZoom.value)-10);el.previewZoom.dispatchEvent(new Event('input'));});el.zoomIn?.addEventListener('click',()=>{el.previewZoom.value=Math.min(140,Number(el.previewZoom.value)+10);el.previewZoom.dispatchEvent(new Event('input'));});
